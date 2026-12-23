@@ -1,3 +1,5 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
 const wishButton = document.querySelector(".wish-button");
 const giftDialog = document.querySelector(".gift-dialog");
 const closeButton = document.querySelector(".close-button");
@@ -10,8 +12,6 @@ const giftTitle = document.querySelector("#gift-title");
 const friendPersonalizer = document.querySelector("#friend-personalizer");
 const friendNameInput = document.querySelector("#friend-name");
 const toneButtons = document.querySelectorAll("[data-tone]");
-const welcomeScreen = document.querySelector("#welcome-screen");
-const enterExperience = document.querySelector("#enter-experience");
 
 const params = new URLSearchParams(window.location.search);
 const recipient = params.get("name")?.trim();
@@ -252,10 +252,10 @@ function startMusicWhenAllowed() {
   });
 }
 
-enterExperience.addEventListener("click", () => {
-  startMusicWhenAllowed();
-  welcomeScreen.classList.add("hidden");
-  createConfetti();
+window.addEventListener("load", startMusicWhenAllowed, { once: true });
+
+document.addEventListener("pointerdown", () => {
+  if (music.paused) startMusicWhenAllowed();
 }, { once: true });
 
 function playChime() {
@@ -340,8 +340,8 @@ function createFlake(initial = false) {
   return {
     x: Math.random() * window.innerWidth,
     y: initial ? Math.random() * window.innerHeight : -20,
-    r: 0.6 + depth * 2.8,
-    speed: 0.35 + depth * 1.25,
+    r: 0.35 + depth * 3.8,
+    speed: 0.25 + depth * 1.8,
     drift: -0.35 + Math.random() * 0.7,
     swing: Math.random() * Math.PI * 2,
     alpha: 0.25 + depth * 0.65,
@@ -382,3 +382,207 @@ function animateSnow() {
 window.addEventListener("resize", resizeSnow);
 resizeSnow();
 animateSnow();
+
+function setupRealisticScene() {
+  const canvas = document.querySelector("#three-scene");
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0b2018, 0.012);
+
+  const camera = new THREE.PerspectiveCamera(
+    38,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    180,
+  );
+  camera.position.set(0, 7.5, 29);
+  camera.lookAt(0, 3.5, 0);
+
+  const hemisphere = new THREE.HemisphereLight(0xbfd9d1, 0x092016, 1.25);
+  scene.add(hemisphere);
+
+  const moonLight = new THREE.DirectionalLight(0xe6eee7, 2.4);
+  moonLight.position.set(-15, 22, 12);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(1024, 1024);
+  moonLight.shadow.camera.left = -25;
+  moonLight.shadow.camera.right = 25;
+  moonLight.shadow.camera.top = 25;
+  moonLight.shadow.camera.bottom = -25;
+  scene.add(moonLight);
+
+  const snowGeometry = new THREE.PlaneGeometry(180, 180, 80, 80);
+  const positions = snowGeometry.attributes.position;
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    positions.setZ(
+      i,
+      Math.sin(x * 0.24) * 0.12 + Math.cos(y * 0.19) * 0.12 + Math.random() * 0.08,
+    );
+  }
+  snowGeometry.computeVertexNormals();
+  const snowMaterial = new THREE.MeshStandardMaterial({
+    color: 0xcbdad2,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  const ground = new THREE.Mesh(snowGeometry, snowMaterial);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1.2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const createTree = (x, z, scale, seed) => {
+    const group = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28 * scale, 0.42 * scale, 2.2 * scale, 10),
+      new THREE.MeshStandardMaterial({ color: 0x3b271b, roughness: 0.95 }),
+    );
+    trunk.position.y = 0.1 * scale;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    group.add(trunk);
+
+    const foliageMaterial = new THREE.MeshStandardMaterial({
+      color: 0x123a2b,
+      roughness: 0.92,
+      metalness: 0.02,
+    });
+
+    for (let level = 0; level < 6; level += 1) {
+      const radius = (3.4 - level * 0.43) * scale;
+      const height = (2.15 - level * 0.05) * scale;
+      const foliage = new THREE.Mesh(
+        new THREE.ConeGeometry(radius, height, 18, 3),
+        foliageMaterial,
+      );
+      foliage.position.y = (1.8 + level * 1.45) * scale;
+      foliage.rotation.y = seed + level * 0.57;
+      foliage.castShadow = true;
+      foliage.receiveShadow = true;
+      group.add(foliage);
+
+      const snowCap = new THREE.Mesh(
+        new THREE.ConeGeometry(radius * 0.92, height * 0.22, 18),
+        new THREE.MeshStandardMaterial({
+          color: 0xdfe9e4,
+          roughness: 0.72,
+        }),
+      );
+      snowCap.position.y = (2.55 + level * 1.45) * scale;
+      snowCap.rotation.y = seed + level * 0.57;
+      snowCap.receiveShadow = true;
+      group.add(snowCap);
+    }
+
+    for (let lightIndex = 0; lightIndex < 38; lightIndex += 1) {
+      const angle = seed + lightIndex * 1.73;
+      const level = lightIndex % 6;
+      const radius = (2.75 - level * 0.42) * scale;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075 * scale, 8, 8),
+        new THREE.MeshStandardMaterial({
+          color: lightIndex % 5 === 0 ? 0xc94a50 : 0xffdf8a,
+          emissive: lightIndex % 5 === 0 ? 0x7a161b : 0xc78a32,
+          emissiveIntensity: 3,
+          roughness: 0.3,
+        }),
+      );
+      bulb.position.set(
+        Math.cos(angle) * radius * 0.82,
+        (2.15 + level * 1.38) * scale,
+        Math.sin(angle) * radius * 0.82,
+      );
+      group.add(bulb);
+    }
+
+    group.position.set(x, -1.15, z);
+    scene.add(group);
+  };
+
+  createTree(-12, -4, 1.05, 0.2);
+  createTree(12, -5, 1.12, 1.1);
+  createTree(-22, -12, 0.78, 0.8);
+  createTree(22, -14, 0.72, 1.8);
+
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(3.2, 32, 32),
+    new THREE.MeshStandardMaterial({
+      color: 0xf8f3cf,
+      emissive: 0xf0e7b5,
+      emissiveIntensity: 1.4,
+      roughness: 0.8,
+    }),
+  );
+  moon.position.set(-20, 18, -35);
+  scene.add(moon);
+
+  const starGeometry = new THREE.BufferGeometry();
+  const starPositions = [];
+  for (let i = 0; i < 900; i += 1) {
+    starPositions.push(
+      (Math.random() - 0.5) * 140,
+      8 + Math.random() * 42,
+      -20 - Math.random() * 90,
+    );
+  }
+  starGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPositions, 3),
+  );
+  const stars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+      color: 0xfff6d1,
+      size: 0.11,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    }),
+  );
+  scene.add(stars);
+
+  let targetX = 0;
+  let targetY = 0;
+  window.addEventListener("pointermove", (event) => {
+    targetX = (event.clientX / window.innerWidth - 0.5) * 1.5;
+    targetY = (event.clientY / window.innerHeight - 0.5) * 0.7;
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    const elapsed = clock.getElapsedTime();
+    camera.position.x += (targetX - camera.position.x) * 0.018;
+    camera.position.y += (7.5 - targetY - camera.position.y) * 0.018;
+    camera.lookAt(0, 3.5, 0);
+    stars.rotation.y = elapsed * 0.006;
+    moon.position.y = 18 + Math.sin(elapsed * 0.08) * 0.12;
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("resize", () => {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  animate();
+}
+
+setupRealisticScene();
