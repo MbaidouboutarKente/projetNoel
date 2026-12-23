@@ -176,6 +176,7 @@ function applyFriendName(name) {
 }
 
 card.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const bounds = card.getBoundingClientRect();
   const x = (event.clientX - bounds.left) / bounds.width - 0.5;
@@ -586,3 +587,12 @@ function setupRealisticScene() {
 }
 
 setupRealisticScene();
+
+function updateAppHeight() {
+  const height = window.visualViewport?.height || window.innerHeight;
+  document.documentElement.style.setProperty("--app-height", `${height}px`);
+}
+
+updateAppHeight();
+window.addEventListener("resize", updateAppHeight);
+window.visualViewport?.addEventListener("resize", updateAppHeight);
