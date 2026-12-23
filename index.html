@@ -14,18 +14,49 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="welcome-screen" id="welcome-screen" role="dialog" aria-label="Entrer dans la carte de Noël">
-      <button type="button" id="enter-experience">
-        <span class="enter-icon" aria-hidden="true">✦</span>
-        <span>Entrer dans la magie</span>
-        <small>Musique activée</small>
-      </button>
-    </div>
-
+    <canvas id="three-scene" aria-hidden="true"></canvas>
     <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <div class="cinematic-haze" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="mountains" aria-hidden="true">
+      <span class="mountain mountain-back"></span>
+      <span class="mountain mountain-front"></span>
+    </div>
+    <div class="snow-floor" aria-hidden="true"></div>
+    <div class="shooting-stars" aria-hidden="true">
+      <span class="shooting-star shooting-star-one"></span>
+      <span class="shooting-star shooting-star-two"></span>
+      <span class="shooting-star shooting-star-three"></span>
+      <span class="shooting-star shooting-star-four"></span>
+    </div>
     <div class="light-beams" aria-hidden="true"></div>
     <div class="orb orb-left" aria-hidden="true"></div>
     <div class="orb orb-right" aria-hidden="true"></div>
+
+    <div class="christmas-trees" aria-hidden="true">
+      <div class="tree tree-left">
+        <span class="star">★</span>
+        <span class="tier tier-one"></span>
+        <span class="tier tier-two"></span>
+        <span class="tier tier-three"></span>
+        <span class="trunk"></span>
+        <span class="light light-one"></span>
+        <span class="light light-two"></span>
+        <span class="light light-three"></span>
+        <span class="light light-four"></span>
+      </div>
+      <div class="tree tree-right">
+        <span class="star">★</span>
+        <span class="tier tier-one"></span>
+        <span class="tier tier-two"></span>
+        <span class="tier tier-three"></span>
+        <span class="trunk"></span>
+        <span class="light light-one"></span>
+        <span class="light light-two"></span>
+        <span class="light light-three"></span>
+        <span class="light light-four"></span>
+      </div>
+    </div>
 
     <header class="topbar">
       <p>UNE CARTE POUR VOUS <span>✦</span></p>
@@ -128,6 +159,6 @@
       <source src="christmas.aac" type="audio/aac" />
     </audio>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
