@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071d18" />
+    <title>Joyeux Noel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="welcome-screen" id="welcome-screen" role="dialog" aria-label="Entrer dans la carte de Noël">
+      <button type="button" id="enter-experience">
+        <span class="enter-icon" aria-hidden="true">✦</span>
+        <span>Entrer dans la magie</span>
+        <small>Musique activée</small>
+      </button>
+    </div>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <div class="light-beams" aria-hidden="true"></div>
+    <div class="orb orb-left" aria-hidden="true"></div>
+    <div class="orb orb-right" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <p>UNE CARTE POUR VOUS <span>✦</span></p>
+      <button class="sound-button" type="button" aria-label="Lancer la musique" aria-pressed="false">
+        <span class="equalizer" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="sound-label">Musique</span>
+      </button>
+    </header>
+
+    <main class="card" id="christmas-card">
+      <div class="corner corner-tl" aria-hidden="true"></div>
+      <div class="corner corner-br" aria-hidden="true"></div>
+      <div class="sparkle sparkle-one" aria-hidden="true">✦</div>
+      <div class="sparkle sparkle-two" aria-hidden="true">✦</div>
+
+      <p class="eyebrow"><span></span> <b id="recipientLabel">Pour mes amis préférés</b> <span></span></p>
+      <h1><span>Joyeux</span> <strong>Noël</strong></h1>
+      <p class="message">
+        Que cette fête illumine votre cœur, embellisse vos journées
+        et vous offre des instants précieux entourés de ceux que vous aimez.
+      </p>
+
+      <nav class="tone-picker" aria-label="Style du message">
+        <button type="button" class="active" data-tone="elegant">Élégant</button>
+        <button type="button" data-tone="warm">Chaleureux</button>
+        <button type="button" data-tone="deep">Profond</button>
+        <button type="button" data-tone="funny">Drôle</button>
+        <button type="button" data-tone="family">Famille</button>
+        <button type="button" data-tone="romantic">Romantique</button>
+        <button type="button" data-tone="solemn">Solennel</button>
+      </nav>
+
+      <section class="countdown" aria-label="Compte à rebours jusqu'à Noël">
+        <p class="countdown-label">La magie commence dans</p>
+        <div class="countdown-grid">
+          <div><strong id="countdown-days">00</strong><span>Jours</span></div>
+          <i>:</i>
+          <div><strong id="countdown-hours">00</strong><span>Heures</span></div>
+          <i>:</i>
+          <div><strong id="countdown-minutes">00</strong><span>Minutes</span></div>
+          <i>:</i>
+          <div><strong id="countdown-seconds">00</strong><span>Secondes</span></div>
+        </div>
+      </section>
+
+      <form class="friend-personalizer" id="friend-personalizer">
+        <label for="friend-name">Nom de l'ami</label>
+        <div>
+          <input
+            id="friend-name"
+            name="name"
+            type="text"
+            maxlength="28"
+            autocomplete="off"
+            placeholder="Ex. Sophie"
+          />
+          <button type="submit" aria-label="Personnaliser pour cet ami">Appliquer</button>
+        </div>
+      </form>
+
+      <div class="friend-constellation" aria-label="Mes amis">
+        <span>AMIS</span>
+        <i></i>
+        <button type="button" data-friend="Mes amis">Tous</button>
+        <button type="button" data-friend="Sophie">Sophie</button>
+        <button type="button" data-friend="Lucas">Lucas</button>
+        <button type="button" data-friend="Nina">Nina</button>
+      </div>
+
+      <div class="signature">
+        <span class="line"></span>
+        <div>
+          <span>Avec toute mon amitié</span>
+          <strong id="senderName">Votre ami</strong>
+        </div>
+        <span class="line"></span>
+      </div>
+
+      <button class="wish-button" type="button">
+        <span>Ouvrir mon cadeau</span>
+        <span class="gift" aria-hidden="true">🎁</span>
+      </button>
+    </main>
+
+    <dialog class="gift-dialog">
+      <button class="close-button" type="button" aria-label="Fermer">×</button>
+      <div class="gift-icon" aria-hidden="true">⭐</div>
+      <p class="dialog-kicker">Votre cadeau de Noël</p>
+      <h2 id="gift-title">Merci d'être dans ma vie</h2>
+      <p>
+        Votre amitié est le plus précieux des cadeaux. Que Noël vous apporte
+        douceur, sérénité et une joie que vous garderez longtemps au cœur.
+      </p>
+      <button class="share-button" type="button">Partager cette surprise</button>
+    </dialog>
+
+    <audio id="christmas-music" loop preload="auto">
+      <source src="christmas.aac" type="audio/aac" />
+    </audio>
+
+    <script src="script.js"></script>
+  </body>
+</html>
